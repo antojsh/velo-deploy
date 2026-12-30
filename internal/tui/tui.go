@@ -597,11 +597,8 @@ func (m model) submitAdd() (tea.Model, tea.Cmd) {
 		return m, nil
 	}
 
-	if appDir == "<app-dir>" || strings.HasPrefix(appDir, "/opt/deploy/apps") == false {
-		// Use default path if not specified
-		if appDir == "<app-dir>" || appDir == "" {
-			appDir = "/opt/deploy/apps/" + appName
-		}
+	if appDir == "<app-dir>" {
+		appDir = "/opt/deploy/apps/" + appName
 	}
 
 	appType := ""

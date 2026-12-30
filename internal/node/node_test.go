@@ -222,3 +222,29 @@ func TestGetNodePath_GlobNoMatch(t *testing.T) {
 	assert.Error(t, err)
 	assert.Equal(t, "", path)
 }
+
+func TestNodeArch(t *testing.T) {
+	tests := []struct {
+		name    string
+		goarch  string
+		want    string
+		wantErr string
+	}{
+		{name: "amd64", goarch: "amd64", want: "linux-x64"},
+		{name: "arm64", goarch: "arm64", want: "linux-arm64"},
+		{name: "unsupported", goarch: "386", wantErr: "unsupported architecture: 386"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := nodeArch(tt.goarch)
+			if tt.wantErr != "" {
+				require.EqualError(t, err, tt.wantErr)
+				assert.Empty(t, got)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

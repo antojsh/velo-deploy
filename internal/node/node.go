@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 )
 
@@ -44,6 +45,11 @@ func EnsureInstalled(nvmDir, version string) error {
 		return nil // Already installed
 	}
 
+	arch, err := nodeArch(runtime.GOARCH)
+	if err != nil {
+		return err
+	}
+
 	fmt.Printf("Installing Node.js v%s...\n", version)
 
 	// Resolve full LTS version number via unofficial dist index
@@ -53,7 +59,6 @@ func EnsureInstalled(nvmDir, version string) error {
 		fullVersion = version
 	}
 
-	arch := "linux-x64"
 	tarName := fmt.Sprintf("node-v%s-%s.tar.xz", fullVersion, arch)
 	url := fmt.Sprintf("https://nodejs.org/dist/v%s/%s", fullVersion, tarName)
 	destDir := filepath.Join(nodeInstallBase, version)
@@ -86,6 +91,17 @@ func EnsureInstalled(nvmDir, version string) error {
 
 	fmt.Printf("Node.js v%s installed at %s\n", fullVersion, destDir)
 	return nil
+}
+
+func nodeArch(goarch string) (string, error) {
+	switch goarch {
+	case "amd64":
+		return "linux-x64", nil
+	case "arm64":
+		return "linux-arm64", nil
+	default:
+		return "", fmt.Errorf("unsupported architecture: %s", goarch)
+	}
 }
 
 // resolveFullVersion resolves a major version like "20" to a full version like "20.19.1"
