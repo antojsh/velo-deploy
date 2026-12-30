@@ -49,3 +49,7 @@ updates:
       other-deps:
         patterns:
           - "*"
+    ignore:
+      # @astrojs/check@0.9.10 declares peerDependencies.typescript: "^5.0.0 || ^6.0.0"
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
