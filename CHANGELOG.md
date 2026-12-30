@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This file is automatically updated by [release-please](https://github.com/googleapis/release-please) on every release. Do not edit it manually — write a [Conventional Commit](https://www.conventionalcommits.org/) instead and the bot will roll it up.
 
+## 1.0.1 (2026-12-30)
+
+## What's Changed
+* fix: resolve bugs and technical debt across CLI, hosts, node, uninstall, and CI by @antojsh in https://github.com/antojsh/velo-deploy/pull/59
+
+
+**Full Changelog**: https://github.com/antojsh/velo-deploy/compare/v1.0.0...v1.0.1
+
 ## 1.0.0 (2026-09-11)
 
 ## What's Changed
