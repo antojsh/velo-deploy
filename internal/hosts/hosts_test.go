@@ -3,6 +3,7 @@ package hosts
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -181,6 +182,55 @@ func TestAddAlias_DifferentPrefix(t *testing.T) {
 		}
 	}
 	assert.Equal(t, 1, count, "should add 127.0.0.1 entry even when 192.168.x.x exists")
+}
+
+func TestAliasMatchingUsesExactTokens(t *testing.T) {
+	tests := []struct {
+		name     string
+		initial  string
+		alias    string
+		remove   bool
+		want     string
+		wantHits int
+	}{
+		{name: "add avoids prefix collision", initial: "127.0.0.1 myapp.local\n", alias: "app.local", want: "127.0.0.1 myapp.local", wantHits: 1},
+		{name: "add is idempotent despite comment", initial: "127.0.0.1 app.local # managed\n", alias: "app.local", want: "127.0.0.1 app.local # managed", wantHits: 1},
+		{name: "remove preserves similar prefix", initial: "127.0.0.1 myapp.local\n", alias: "app.local", remove: true, want: "127.0.0.1 myapp.local\n"},
+		{name: "remove preserves similar suffix", initial: "127.0.0.1 app.local extra-app.local\n", alias: "app.local", remove: true, want: "127.0.0.1 extra-app.local\n"},
+		{name: "remove only alias from shared line", initial: "127.0.0.1 app.local myapp.local api.local # keep\n::1 localhost\n", alias: "app.local", remove: true, want: "127.0.0.1 myapp.local api.local # keep\n::1 localhost\n"},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			hostsPath := filepath.Join(t.TempDir(), "hosts")
+			require.NoError(t, os.WriteFile(hostsPath, []byte(tt.initial), 0644))
+			originalHostsFile := hostsFile
+			hostsFile = hostsPath
+			t.Cleanup(func() { hostsFile = originalHostsFile })
+
+			if tt.remove {
+				require.NoError(t, RemoveAlias(tt.alias))
+			} else {
+				require.NoError(t, AddAlias(tt.alias))
+				require.NoError(t, AddAlias(tt.alias))
+			}
+
+			content, err := os.ReadFile(hostsPath)
+			require.NoError(t, err)
+			if tt.remove {
+				assert.Equal(t, tt.want, string(content))
+				return
+			}
+			assert.Contains(t, string(content), tt.want)
+			count := 0
+			for _, line := range strings.Split(string(content), "\n") {
+				if hasLocalAlias(line, tt.alias) {
+					count++
+				}
+			}
+			assert.Equal(t, tt.wantHits, count)
+		})
+	}
 }
 
 func splitLines(s string) []string {
