@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This file is automatically updated by [release-please](https://github.com/googleapis/release-please) on every release. Do not edit it manually — write a [Conventional Commit](https://www.conventionalcommits.org/) instead and the bot will roll it up.
 
+## 1.0.2 (2026-12-31)
+
+## What's Changed
+* chore(deps): bump the github-actions group with 2 updates by @dependabot[bot] in https://github.com/antojsh/velo-deploy/pull/60
+* chore(deps): bump the go-modules group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/antojsh/velo-deploy/pull/61
+* chore(deps): bump the astro group in /docs with 3 updates by @dependabot[bot] in https://github.com/antojsh/velo-deploy/pull/62
+* chore(deps): bump sharp from 0.35.3 to 0.35.6 in /docs in the other-deps group across 1 directory by @dependabot[bot] in https://github.com/antojsh/velo-deploy/pull/63
+
+
+**Full Changelog**: https://github.com/antojsh/velo-deploy/compare/v1.0.1...v1.0.2
+
 ## 1.0.1 (2026-12-30)
 
 ## What's Changed
